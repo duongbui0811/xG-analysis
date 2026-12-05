@@ -1,0 +1,3 @@
+entity,n,spearman_g_minus_xg_raw_vs_adj,mean_abs_change,over_raw,over_adj,under_raw,under_adj,verdict_agreement
+player,1316,0.9972580115288121,0.17011123667565226,67,71,95,93,0.986322188449848
+team,139,0.9847401581840116,1.0605959007382995,6,5,12,11,0.9712230215827338

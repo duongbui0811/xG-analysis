@@ -1,0 +1,14 @@
+level,label,mean,std,size
+17,More than 35 yards,-1.8139344,0.13557447,175
+16,Long range,-1.6306591,0.11542997,143
+18,More than 40 yards,-1.4413224,0.048519026,21
+15,Outside the box,-1.2440295,0.07815647,9095
+6,Difficult angle and long range,-1.1422673,0.075434655,99
+9,Left side of the box,-0.5925705,0.0290209,2057
+11,Right side of the box,-0.5239737,0.026337983,2007
+8,Difficult angle on the right,-0.4495338,0.02363584,230
+7,Difficult angle on the left,-0.29796645,0.030107863,275
+3,Centre of the box,0.55359584,0.056748167,7752
+10,Left side of the six yard box,0.8896724,0.05473742,377
+12,Right side of the six yard box,0.89914846,0.061887935,371
+13,Very close range,2.2917519,0.14323027,718

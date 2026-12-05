@@ -1,0 +1,4 @@
+group,features,mean_abs_group_shap,sum_feature_mean_abs,share
+Shot geometry,"location, bodypart",0.84588426,1.0452335,0.6772052
+Build-up / situation,"situation, assist_method, fast_break",0.24818076,0.33491945,0.21699381
+Match pressure / context,"match_state, time, is_home, league",0.114754215,0.16329871,0.10580099

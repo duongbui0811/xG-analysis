@@ -1,0 +1,26 @@
+id_odsp,league,season,date,home,away,fthg,ftag,log_home,log_away,n_events,reason,text_scores
+ITbfCc8F/,E0,2016,2015-08-08,Chelsea,Swansea,2,2,4,4,180,duplicated,1-0 > 1-0 > 1-1 > 2-1 > 1-1 > 2-1 > 2-2 > 2-2
+MXcVu9yf/,E0,2016,2016-01-13,Stoke City,Norwich City,3,1,4,1,88,duplicated,1-0 > 1-1 > 2-1 > 3-1 > 3-1
+UZIjmiqK/,E0,2016,2016-01-13,Chelsea,West Brom,2,2,3,2,109,duplicated,1-0 > 1-1 > 2-1 > 2-1 > 2-2
+Ikj1lDUe/,F1,2013,2012-09-15,Nice,Brest,4,2,3,1,91,missing,1-0 > 2-0 > 3-0 > 3-1
+SGFphQNA/,F1,2016,2016-03-13,Stade Rennes,Lyon,2,2,1,2,115,missing,0-1 > 0-2 > 1-2
+U7BUWHH7/,F1,2012,2011-12-10,AS Nancy Lorraine,AC Ajaccio,2,2,1,2,85,missing,1-1 > 1-2 > 2-2
+fHAqRyGK/,F1,2015,2015-05-23,Metz,Lille,1,4,1,3,85,missing,0-1 > 0-3 > 0-4 > 1-4
+fVQoiPXo/,F1,2012,2012-04-22,Lyon,Lorient,3,2,3,0,90,missing,1-2 > 2-2 > 3-2
+pKJblNH4/,F1,2012,2012-04-22,Paris Saint-Germain,Sochaux,6,1,5,1,32,missing,1-0 > 1-1 > 2-1 > 3-1 > 4-1 > 6-1
+pfHHliHI/,F1,2016,2016-03-13,Troyes,Paris Saint-Germain,0,9,0,8,93,missing,0-2 > 0-3 > 0-4 > 0-5 > 0-6 > 0-7 > 0-8 > 0-9
+ppY1eIH6/,F1,2017,2016-10-01,Dijon FCO,Montpellier,3,3,2,3,92,missing,0-1 > 0-2 > 1-2 > 1-3 > 3-3
+vFembxmm/,F1,2015,2014-10-03,Stade de Reims,Bordeaux,1,0,0,0,98,missing,
+xl6CQLCU/,F1,2013,2013-03-03,Marseille,Troyes,2,1,1,1,117,missing,0-1 > 2-1
+2Te1QA0l/,I1,2012,2012-05-02,AC Milan,Atalanta,2,0,1,0,81,missing,1-0
+8MfKpun3/,I1,2012,2012-04-29,Udinese,Lazio,2,0,1,0,110,missing,1-0
+8x4gyT2O/,I1,2014,2013-09-01,Sassuolo,Livorno,1,4,1,3,113,missing,0-1 > 1-1 > 1-3 > 1-4
+EVCFgpht/,I1,2014,2013-12-01,Cagliari,Sassuolo,2,2,1,2,101,missing,0-1 > 0-2 > 1-2
+QFlLd2b0/,I1,2012,2011-10-02,Fiorentina,Lazio,1,2,1,0,68,missing,1-0
+CYISxL58/,SP1,2015,2015-05-23,Malaga,Sevilla,2,3,2,2,94,missing,0-1 > 0-2 > 1-2 > 2-2
+tKfJqmT9/,SP1,2012,2011-09-18,Athletic Bilbao,Real Betis,2,3,1,3,126,missing,0-1 > 0-2 > 1-3 > 2-3
+zFVB942p/,SP1,2012,2012-03-17,Granada,Sporting Gijon,2,1,1,1,74,missing,2-0 > 2-1
+EBhv7iTe/,D1,2015,2015-05-03,Mainz,Hamburg SV,1,2,2,1,95,wrong_side,0-1 > 1-1 > 1-2
+U3pOhlSS/,D1,2017,2016-09-24,Werder Bremen,VfL Wolfsburg,2,1,3,0,110,wrong_side,0-1 > 1-1 > 2-1
+Ys7vZndg/,D1,2012,2012-05-05,FC Cologne,Bayern Munich,1,4,2,3,103,wrong_side,0-1 > 0-2 > 0-3 > 1-3 > 1-4
+feeDRfZ5/,D1,2015,2014-09-27,FC Cologne,Bayern Munich,0,2,1,1,78,wrong_side,0-1 > 0-2

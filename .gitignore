@@ -1,0 +1,56 @@
+# ---------------------------------------------------------------- data
+# Raw data comes from Kaggle (see README); events.csv alone is 181 MB.
+# interim/ and processed/ are rebuilt by run_all.py. Keep only the folder structure.
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+
+# ---------------------------------------------------------------- models
+# Optuna study history: not needed for the final model (seed 42 makes re-tuning reproducible)
+models/optuna_xgb.db
+models/*.db-journal
+
+# ---------------------------------------------------------------- report
+# Only the result tables (report/tables) and figures (report/figures) are published.
+report/ieee/
+report/slide/
+report/*.zip
+
+# ---------------------------------------------------------------- personal notes and templates
+# number-reconciliation checks for the paper (kept locally, the paper is not in the repo)
+tests/test_report_consistency.py
+docs/
+IEEE_Conference_Template.zip
+
+# ---------------------------------------------------------------- LaTeX by-products (anywhere)
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.env
+*.egg-info/
+
+# ---------------------------------------------------------------- editors / OS
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+desktop.ini
+.DS_Store

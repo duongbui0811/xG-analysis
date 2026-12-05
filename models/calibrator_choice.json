@@ -1,0 +1,6 @@
+{
+  "chosen": "raw",
+  "rule": "lowest mean log loss, 5-fold GroupKFold inside calib",
+  "platt_a": 0.09859309251519735,
+  "platt_b": 1.0469768813888247
+}

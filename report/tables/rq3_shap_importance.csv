@@ -1,0 +1,10 @@
+feature,mean_abs_shap,group,share
+location,0.9035265,Shot geometry,0.5853925
+bodypart,0.14170818,Shot geometry,0.091812365
+situation,0.13577126,Build-up / situation,0.08796585
+assist_method,0.11432203,Build-up / situation,0.07406895
+match_state,0.099181585,Match pressure / context,0.06425949
+fast_break,0.08482727,Build-up / situation,0.054959368
+league,0.03032347,Match pressure / context,0.0196465
+time,0.02915784,Match pressure / context,0.01889129
+is_home,0.0046360125,Match pressure / context,0.0030036606

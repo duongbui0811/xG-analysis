@@ -1,0 +1,5 @@
+example,row,id_event,player,team,is_goal,xg,shap_location,shap_bodypart,shap_situation,shap_assist_method,shap_match_state,shap_league,shap_fast_break,shap_is_home,shap_time
+"Header, very close range, trailing",5112,ETFU8YjU44,julio tavares,Dijon FCO,1,0.26937222,2.132945,-0.31454024,-0.13025326,-0.29185548,-0.107171625,0.0214107,-0.055320773,-0.0014456459,0.008407059
+"Long-range shot (outside the box), leading",12266,Wh8jdvXr6,ivan rakitic,Barcelona,0,0.03572879,-1.2077717,0.0955053,-0.08050734,0.016438708,0.22755234,0.0032189344,-0.058723982,0.0034056783,-0.0345482
+"Fast break 1v1: through ball, centre of box",3439,8vNtT32N102,eden hazard,Chelsea,1,0.6997263,0.49002293,0.22882229,-0.055648442,0.8696066,0.1517291,-0.032866586,1.4259157,0.015697664,0.012701216
+"Right foot, centre of box, open play, drawing",1420,464Rd2fq26,gabriel paletta,AC Milan,0,0.16480225,0.6070288,0.20470156,-0.105766095,0.06806247,-0.03298967,-0.041081928,-0.07301212,0.0015030344,0.008617566

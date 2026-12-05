@@ -1,0 +1,53 @@
+random_state: 42
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  models: models
+  figures: report/figures
+  tables: report/tables
+split:
+  # Xác nhận ở bước 2.1: season 2012–2017 (2017 chỉ có ~nửa mùa, 977 trận); E0 chỉ có từ 2014
+  train_seasons: [2012, 2013, 2014, 2015]
+  calib_seasons: [2016]
+  test_seasons:  [2017]
+  n_folds: 5
+features:
+  # "side" bỏ khỏi feature (bước 2.3): trùng thông tin với is_home
+  # "time_bin" và "score_diff" bỏ khỏi MÔ HÌNH (sau bước 6): trùng thông tin với time / match_state,
+  # CV không đổi (log loss +0,00005) và tránh SHAP chia điểm giữa 2 biến trùng. Vẫn giữ trong bảng cho EDA.
+  categorical: [location, bodypart, situation, assist_method, match_state, league]
+  binary: [fast_break, is_home]
+  numeric: [time]
+  descriptive: [time_bin, score_diff]   # giữ trong shots_features.parquet, không đưa vào mô hình
+exclude_penalties: true
+# Đá phạt trực tiếp (situation = 4) tách khỏi mô hình như penalty: MỌI bàn đá phạt trực tiếp trong dữ liệu
+# bị ghi location = 19 (Not recorded), nên không mô hình hóa theo vị trí được. Báo cáo riêng.
+exclude_direct_free_kicks: true
+# Loại trận có tỷ số đếm từ is_goal (theo từng đội) KHÁC tỷ số chính thức trong ginf (fthg/ftag):
+# event bị ghi trùng, bị thiếu, hoặc phản lưới nhà gán sai đội. Danh sách: report/tables/excluded_matches.csv
+drop_goal_mismatch_matches: true
+xgb_search:
+  n_trials: 60
+  max_depth: [3, 8]
+  learning_rate: [0.01, 0.2]
+  min_child_weight: [1, 20]
+  subsample: [0.6, 1.0]
+  colsample_bytree: [0.6, 1.0]
+  reg_lambda: [0.0, 10.0]
+calibration:
+  methods: [isotonic, sigmoid]
+  n_bins_ece: 10                 # equal-mass (quantile) bins
+  n_bins_reliability: 15         # quantile bins for the reliability diagram
+  prob_clip: [0.001, 0.999]      # isotonic can output exactly 0/1 -> infinite log loss
+  n_cv_folds_calib: 5            # GroupKFold on calib to CHOOSE the calibrator (test never used to choose)
+evaluation:
+  n_bootstrap: 1000              # match-level bootstrap for test metric CIs
+  xg_bins: [0.0, 0.05, 0.15, 0.40, 1.0]
+finishing:
+  min_shots_player: 50
+  min_shots_team: 200
+  n_bootstrap: 2000
+  min_shots_season: 20      # stability check: shots per player in EACH of two consecutive seasons
+  n_null_sims: 500          # simulations of "every player finishes exactly at xG" (false-positive count)
+  fdr_alpha: 0.05           # Benjamini-Hochberg across players

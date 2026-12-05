@@ -1,0 +1,39 @@
+variable,code,n,label,pct
+event_type,1,229135,Attempt,24.35
+event_type,2,91204,Corner,9.69
+event_type,3,232925,Foul,24.75
+event_type,4,39911,Yellow card,4.24
+event_type,5,100,Second yellow card,0.01
+event_type,6,1152,Red card,0.12
+event_type,7,51738,Substitution,5.5
+event_type,8,237932,Free kick won,25.28
+event_type,9,43476,Offside,4.62
+event_type,10,10730,Hand ball,1.14
+event_type,11,2706,Penalty conceded,0.29
+location,3,69606,Centre of the box,30.38
+location,6,1517,Difficult angle and long range,0.66
+location,7,2563,Difficult angle on the left,1.12
+location,8,2458,Difficult angle on the right,1.07
+location,9,19033,Left side of the box,8.31
+location,10,3492,Left side of the six yard box,1.52
+location,11,18441,Right side of the box,8.05
+location,12,3426,Right side of the six yard box,1.5
+location,13,6661,Very close range,2.91
+location,14,2596,Penalty spot,1.13
+location,15,93667,Outside the box,40.88
+location,16,1991,Long range,0.87
+location,17,1978,More than 35 yards,0.86
+location,18,256,More than 40 yards,0.11
+location,19,1450,Not recorded,0.63
+bodypart,1,121901,right foot,53.2
+bodypart,2,71278,left foot,31.11
+bodypart,3,35956,head,15.69
+situation,1,193747,Open play,84.56
+situation,2,11741,Set piece,5.12
+situation,3,18225,Corner,7.95
+situation,4,5422,Free kick,2.37
+assist_method,0,61276,None,26.74
+assist_method,1,109503,Pass,47.79
+assist_method,2,43271,Cross,18.88
+assist_method,3,7713,Headed pass,3.37
+assist_method,4,7372,Through ball,3.22

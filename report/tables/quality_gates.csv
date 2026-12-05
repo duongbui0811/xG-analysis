@@ -1,0 +1,18 @@
+gate,check,value,threshold,status,note
+1a,No post-shot / leaky column among model features,none,none,PASS,
+1b,No post-shot column in the saved model table,none,none,PASS,
+1c,Each match in exactly one split (train/calib/test),1,1,PASS,
+1d,Seasons do not overlap between splits,0,0,PASS,train 2012-2015 / calib 2016 / test 2017
+2a,Match state hand-checked on real matches (tests/test_features.py),3,>= 3,PASS,incl. an own goal and a mis-typed goal event
+2b,Score before each goal agrees with the commentary text,0.9989,>= 0.995,PASS,"23,985 goals in the kept matches; residual 26 goals in 13 matches (two goals in the same minute recorded in swapped order)"
+3a,Test ROC-AUC of the final model (xgb_raw) in the plausible range,0.7798,0.75 - 0.82,PASS,
+3b,Test ROC-AUC below the leakage alarm,0.7798,< 0.90,PASS,
+3c,"Calibration slope 95% CI (test, match bootstrap) contains 1",1.032 [0.988; 1.078],contains 1,PASS,
+3d,ECE on test,0.0063,< 0.01,PASS,
+4a,Total xG vs total goals on test (2016/17),-5.20%,|dev| < 3%,FAIL,"KNOWN LIMITATION: season-level variation, not a model bias - see 4b/4c and step 6 doc"
+4b,"Total xG vs goals, out-of-fold over all 6 seasons",+0.01%,|dev| < 3%,PASS,
+4c,"Spread of xG-vs-goals across league x season (out-of-fold, SD)",4.30%,context only,INFO,range -10.2% .. +6.7%: a single half-season deviating by 5% is within normal season-to-season variation
+5a,No class rebalancing (scale_pos_weight / oversampling / class_weight),see tests/test_models.py::test_no_class_rebalancing,none,PASS (via tests),
+5b,Full test suite (pytest),28 passed in 13.02s,all pass,PASS,
+6a,Every number in the paper (report/ieee/main.tex) is generated from report/tables/*.csv,"217 macros used, 0 hand-typed numbers",0 hand-typed,PASS,src/report_numbers.py writes numbers.tex + tab_*.tex
+6c,Numbers printed in the paper reconcile with each other,7 passed in 0.53s,all pass,PASS,
