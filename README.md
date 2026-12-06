@@ -2,144 +2,144 @@
 
 **Decoding Contextual Expected Goals (xG): An End-to-End Visual Investigation of Shot Conversion Dynamics Using Gradient Boosted Trees (XGBoost) and SHAP**
 
-Mô hình xác suất ghi bàn (xG) cho từng cú sút ở 5 giải hàng đầu châu Âu, giai đoạn 2012–2017. Mô hình dùng vị trí sút và bối cảnh trận đấu (tỷ số, phản công, bộ phận dứt điểm, …). Kết quả được hiệu chỉnh xác suất, giải thích bằng SHAP, và dùng để đánh giá lại khả năng dứt điểm của cầu thủ và đội.
+A model of the probability that a shot becomes a goal (expected goals, xG) for every shot in the top five European leagues, 2012–2017. The model uses the shot location and the match context (score, fast breaks, body part, …). Its probabilities are calibrated, explained with SHAP, and used to re-rate the finishing of players and teams.
 
-| Câu hỏi | Nội dung | Ở đâu |
+| Question | Content | Where |
 |---|---|---|
-| **RQ1** | Phân bố cú sút và tỷ lệ chuyển hóa theo vùng sút; khác biệt theo match state, phản công, bộ phận dứt điểm | Bước 3 · `notebook/02_eda_rq1.ipynb` |
-| **RQ2** | XGBoost ước lượng xG tốt đến đâu, xác suất có đáng tin (calibration) không | Bước 5–6 · `notebook/03_modeling_rq2.ipynb` |
-| **RQ3** | SHAP: yếu tố và tương tác nào chi phối xG; xG đánh giá lại hiệu suất dứt điểm thế nào | Bước 7–8 · `notebook/04_shap_finishing_rq3.ipynb` |
+| **RQ1** | Shot distribution and conversion rates by pitch zone; differences by match state, fast breaks and body part | Step 3 · `notebook/02_eda_rq1.ipynb` |
+| **RQ2** | How well XGBoost estimates xG, and whether its probabilities can be trusted (calibration) | Steps 5–6 · `notebook/03_modeling_rq2.ipynb` |
+| **RQ3** | SHAP: which features and interactions drive xG; how xG re-rates finishing performance | Steps 7–8 · `notebook/04_shap_finishing_rq3.ipynb` |
 
 ---
 
-## 1. Dữ liệu
+## 1. Data
 
-[Kaggle: Football Events](https://www.kaggle.com/datasets/secareanualin/football-events). Đặt 3 file vào `data/raw/` (không sửa các file này):
+[Kaggle: Football Events](https://www.kaggle.com/datasets/secareanualin/football-events). Put the 3 files in `data/raw/` (do not modify them):
 
 ```
-data/raw/events.csv       # ~941k sự kiện trong trận
-data/raw/ginf.csv         # thông tin trận (giải, mùa, tỷ số cuối)
-data/raw/dictionary.txt   # bảng mã
+data/raw/events.csv       # ~941k in-match events
+data/raw/ginf.csv         # match information (league, season, final score)
+data/raw/dictionary.txt   # code book
 ```
 
-Sau khi lọc (bước 2.2–2.3), tập mô hình gồm **219.801 cú sút từ 9.049 trận**, không tính penalty, đá phạt trực tiếp và phản lưới nhà. Mọi số liệu xG trong dự án là **non-penalty**.
+After filtering (steps 2.2–2.3), the modelling set contains **219,801 shots from 9,049 matches**, excluding penalties, direct free kicks and own goals. All xG figures in this project are **non-penalty**.
 
-## 2. Cài đặt
+## 2. Installation
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate      # Windows (Linux/macOS: source .venv/bin/activate)
 pip install -r requirements.txt
 ```
 
-Đã chạy với Python 3.12.6, pandas 2.3.1, scikit-learn 1.7.1, xgboost 3.1.3, optuna 5.1.0, shap 0.54.1.
+Tested with Python 3.12.6, pandas 2.3.1, scikit-learn 1.7.1, xgboost 3.1.3, optuna 5.1.0, shap 0.54.1.
 
-## 3. Chạy
+## 3. Usage
 
 ```bash
-python run_all.py                 # toàn bộ pipeline; lần đầu sẽ tuning Optuna (~12 phút), các lần sau chạy tiếp từ models/optuna_xgb.db
-python run_all.py --fresh         # xóa study Optuna -> tuning lại từ đầu (~20 phút trên laptop)
-python run_all.py --from 6        # chạy từ một bước (các bước trước phải đã có kết quả)
-python run_all.py --notebooks     # chạy lại cả 5 notebook ở cuối
-python -m pytest -q               # 28 test
+python run_all.py                 # full pipeline; the first run tunes Optuna (~12 min), later runs resume from models/optuna_xgb.db
+python run_all.py --fresh         # delete the Optuna study -> re-tune from scratch (~20 min on a laptop)
+python run_all.py --from 6        # start from a given step (earlier steps must already have results)
+python run_all.py --notebooks     # also re-run the 5 notebooks at the end
+python -m pytest -q               # 28 tests
 python -m src.quality             # quality gates -> report/tables/quality_gates.csv
 ```
 
-Mỗi bước cũng có thể chạy riêng: `python -m src.models.xgb_model` (bước 5), `python -m src.evaluate` (6), `python -m src.explain` (7), `python -m src.finishing` (8).
+Each step can also be run on its own: `python -m src.models.xgb_model` (step 5), `python -m src.evaluate` (6), `python -m src.explain` (7), `python -m src.finishing` (8).
 
-**Tái lập:** `RANDOM_STATE = 42` cho mọi thành phần ngẫu nhiên (GroupKFold, Optuna TPE, XGBoost, bootstrap, mô phỏng). Mọi tham số nằm trong `config.yaml`. Chạy lại từ đầu cho ra đúng các bảng cũ (gate 6b, xem mục 6).
+**Reproducibility:** `RANDOM_STATE = 42` for every random component (GroupKFold, Optuna TPE, XGBoost, bootstrap, simulations). All parameters live in `config.yaml`. A rerun from scratch reproduces the saved tables exactly (gate 6b, see section 6).
 
 ## 4. Pipeline
 
 ```
-[2.1] Đọc + audit        events.csv + ginf.csv → kiểm tra mã, thiếu dữ liệu, số bàn khớp tỷ số cuối
+[2.1] Load + audit        events.csv + ginf.csv → check codes, missing values, goals vs final score
    │
-[2.2-2.3] Bảng cú sút    lọc cú sút thật · match state (tỷ số TRƯỚC cú sút) · bối cảnh · leakage guard
-   │                     bỏ 25 trận mà số bàn từ sự kiện không khớp tỷ số cuối
-[2.4] Chia dữ liệu       train 2012–2015 · calib 2016 · test 2017 (theo mùa)
-   │                     + GroupKFold(5) theo trận trên train
-[3]   EDA (RQ1)          tỷ lệ theo vùng/bối cảnh, CI Wilson, chi², chuẩn hóa theo vùng, odds ratio
+[2.2-2.3] Shot table      keep real shots · match state (score BEFORE the shot) · context · leakage guard
+   │                      drop 25 matches whose goal events do not match the final score
+[2.4] Split               train 2012–2015 · calib 2016 · test 2017 (by season)
+   │                      + GroupKFold(5) by match on train
+[3]   EDA (RQ1)           rates by zone/context, Wilson CI, chi², zone-standardised rates, odds ratios
    │
-[5]   Mô hình (RQ2)      hằng số → Logistic (location) → Logistic (đủ feature) → XGBoost
-   │                     Optuna 60 trial, tối ưu log loss, không cân bằng lại lớp
-[6]   Calibration (RQ2)  raw / Platt / Isotonic, chọn bằng CV trong tập calib → đánh giá trên test,
-   │                     bootstrap 1000 lần theo trận
-[7]   SHAP (RQ3)         TreeSHAP + interaction values trên test
+[5]   Models (RQ2)        constant → logistic (location) → logistic (all features) → XGBoost
+   │                      Optuna, 60 trials, log-loss objective, no class re-balancing
+[6]   Calibration (RQ2)   raw / Platt / isotonic, chosen by CV inside the calib season → evaluated on test,
+   │                      1,000 bootstrap resamples of matches
+[7]   SHAP (RQ3)          TreeSHAP + interaction values on test
    │
-[8]   Finishing (RQ3)    xG out-of-fold toàn bộ 6 mùa → goals − xG cho cầu thủ/đội,
-   │                     bootstrap, FDR, mô phỏng không kỹ năng, độ bền giữa các mùa
-[10]  Số liệu bài báo    src/report_numbers.py → report/ieee/{numbers.tex, tab_*.tex} (macro LaTeX sinh từ CSV)
+[8]   Finishing (RQ3)     out-of-fold xG for all 6 seasons → goals − xG for players/teams,
+   │                      bootstrap, FDR, no-skill simulation, season-to-season stability
+[10]  Paper numbers       src/report_numbers.py → report/ieee/{numbers.tex, tab_*.tex} (LaTeX macros generated from CSV)
    │
-[9]   Quality gates      src/quality.py (chạy cuối cùng)
+[9]   Quality gates       src/quality.py (runs last)
 ```
 
-**9 feature của mô hình:** `location`, `bodypart`, `situation`, `assist_method`, `match_state`, `league` (categorical gốc của XGBoost); `fast_break`, `is_home` (nhị phân); `time` (số).
-**Không bao giờ dùng** `shot_place`, `shot_outcome`, `text`, `player2`. Đây là thông tin sau cú sút, tức leakage; điều này được kiểm tra trong test và quality gate.
+**The model's 9 features:** `location`, `bodypart`, `situation`, `assist_method`, `match_state`, `league` (native XGBoost categoricals); `fast_break`, `is_home` (binary); `time` (numeric).
+**Never used:** `shot_place`, `shot_outcome`, `text`, `player2`. They are only known after the shot (leakage); this is enforced by tests and quality gates.
 
-## 5. Cấu trúc thư mục
+## 5. Repository structure
 
 ```
-config.yaml                 tham số (split, features, tuning, calibration, bootstrap, finishing)
-run_all.py                  chạy toàn bộ pipeline + quality gates
+config.yaml                 parameters (split, features, tuning, calibration, bootstrap, finishing)
+run_all.py                  runs the whole pipeline + quality gates
 src/
-  config.py                 đọc config.yaml, PATHS, RANDOM_STATE
-  codebook.py               bảng mã (đối chiếu với dictionary.txt)
-  data_loader.py            bước 2.1: đọc, merge, audit
-  features.py               bước 2.2–2.3: lọc cú sút, match state, bối cảnh, leakage guard
-  split.py                  bước 2.4: chia theo mùa + GroupKFold theo trận
-  eda.py, viz.py            bước 3 (RQ1) + style hình dùng chung + sơ đồ vùng sút
+  config.py                 reads config.yaml, PATHS, RANDOM_STATE
+  codebook.py               code book (checked against dictionary.txt)
+  data_loader.py            step 2.1: load, merge, audit
+  features.py               steps 2.2–2.3: shot filter, match state, context, leakage guard
+  split.py                  step 2.4: season split + GroupKFold by match
+  eda.py, viz.py            step 3 (RQ1) + shared figure style + pitch-zone diagram
   models/
-    common.py               ma trận thiết kế (categorical với level cố định), vòng lặp CV
-    baseline.py             hằng số, Logistic
-    xgb_model.py            bước 5: Optuna, XGBoost, phân tích độ nhạy
-    calibrate.py            Platt / Isotonic, chọn calibrator, predict_xg()
-    plots*.py               hình của bước 5–8
-  evaluate.py               bước 6: metric, ECE, slope/intercept, bootstrap theo trận, reliability
-  explain.py                bước 7: TreeSHAP, interaction, waterfall
-  finishing.py              bước 8: goals − xG, bootstrap, FDR, mô phỏng, độ bền
-  quality.py                bước 9: quality gates + so sánh tái lập
-  report_numbers.py         bước 10: macro LaTeX + bảng từ CSV, kiểm tra gate 6a
-tests/                      28 test: leakage, match state, mô hình, SHAP, finishing
-notebook/                   00 xem dữ liệu · 01 audit · 02 EDA (RQ1) · 03 mô hình (RQ2) · 04 SHAP + finishing (RQ3)
-models/                     mô hình cuối: xgb_raw.json, xgb_params.json, logreg.pkl, 2 calibrator
-data/raw/                   đặt dữ liệu Kaggle vào đây (không kèm trong repo)
-data/interim, data/processed   # sinh ra bởi run_all.py (không kèm trong repo)
-report/tables/*.csv         MỌI con số của báo cáo được đọc từ đây
-report/figures/*.png        rq0_* (dữ liệu, pipeline) · rq1_* · rq2_* · rq3_*
+    common.py               design matrix (categoricals with fixed levels), CV loop
+    baseline.py             constant, logistic regression
+    xgb_model.py            step 5: Optuna, XGBoost, sensitivity analysis
+    calibrate.py            Platt / isotonic, calibrator selection, predict_xg()
+    plots*.py               figures of steps 5–8
+  evaluate.py               step 6: metrics, ECE, slope/intercept, match bootstrap, reliability
+  explain.py                step 7: TreeSHAP, interactions, waterfalls
+  finishing.py              step 8: goals − xG, bootstrap, FDR, simulation, stability
+  quality.py                step 9: quality gates + reproducibility comparison
+  report_numbers.py         step 10: LaTeX macros + tables from CSV, gate 6a check
+tests/                      28 tests: leakage, match state, models, SHAP, finishing
+notebook/                   00 data viewer · 01 audit · 02 EDA (RQ1) · 03 models (RQ2) · 04 SHAP + finishing (RQ3)
+models/                     final models: xgb_raw.json, xgb_params.json, logreg.pkl, 2 calibrators
+data/raw/                   put the Kaggle data here (not included in the repo)
+data/interim, data/processed   # built by run_all.py (not included in the repo)
+report/tables/*.csv         EVERY reported number is read from here
+report/figures/*.png        rq0_* (data, pipeline) · rq1_* · rq2_* · rq3_*
 ```
 
-Bài báo IEEE và slide không kèm trong repo. `run_all.py` vẫn sinh các file số liệu cho chúng (`report/ieee/`, `report/slide/`) ở máy cục bộ; các thư mục này nằm trong `.gitignore`.
+The IEEE paper and the slides are not included in the repo. `run_all.py` still writes their number files (`report/ieee/`, `report/slide/`) locally; these folders are listed in `.gitignore`.
 
 ## 6. Quality gates (`report/tables/quality_gates.csv`)
 
-| Gate | Kiểm tra | Kết quả |
+| Gate | Check | Result |
 |---|---|---|
-| 1a–1d | Không có cột leakage trong feature và trong bảng đã lưu; mỗi trận chỉ thuộc 1 tập; các mùa không chồng lấn | PASS |
-| 2a–2b | Match state: 3 trận kiểm tra tay; khớp với tỷ số trong bình luận ở 99,89% bàn thắng (trên các trận được giữ lại) | PASS |
-| 3a–3d | AUC test 0,780 (trong khoảng 0,75–0,82, < 0,90); CI của calibration slope chứa 1; ECE < 0,01 | PASS |
-| 4a | Tổng xG so với tổng bàn trên test: −5,2% (ngưỡng 3%) | **FAIL, giới hạn đã biết** |
-| 4b–4c | Out-of-fold toàn bộ 6 mùa: +0,01%; độ lệch chuẩn theo giải × mùa 4,3% → nửa mùa lệch 5% vẫn nằm trong biến động bình thường giữa các mùa | PASS / INFO |
-| 5a–5b | Không cân bằng lại lớp; toàn bộ test pass | PASS |
-| 6a | Mọi con số trong bài báo (`report/ieee/main.tex`) được sinh từ CSV (`src/report_numbers.py`). Gate tự bỏ qua khi không có `main.tex` | PASS: 217 macro, 0 con số gõ tay |
-| 6b | Chạy lại từ đầu (`run_all.py --fresh`, kể cả tuning lại Optuna) cho ra đúng các bảng cũ | **PASS**: 58/58 bảng giống hệt; mô hình, parquet và SHAP giống từng byte/giá trị (16,5 phút) |
+| 1a–1d | No leaky column among the features or in the saved table; each match in exactly one split; seasons do not overlap | PASS |
+| 2a–2b | Match state: 3 matches checked by hand; agrees with the score in the commentary for 99.89% of goals (in the retained matches) | PASS |
+| 3a–3d | Test AUC 0.780 (within 0.75–0.82, < 0.90); calibration-slope CI contains 1; ECE < 0.01 | PASS |
+| 4a | Total xG vs total goals on test: −5.2% (threshold 3%) | **FAIL, known limitation** |
+| 4b–4c | Out-of-fold over all 6 seasons: +0.01%; SD across league × season 4.3% → a half-season off by 5% is within normal season-to-season variation | PASS / INFO |
+| 5a–5b | No class re-balancing; full test suite passes | PASS |
+| 6a | Every number in the paper (`report/ieee/main.tex`) is generated from CSV (`src/report_numbers.py`). Skipped when `main.tex` is absent | PASS: 217 macros, 0 hand-typed numbers |
+| 6b | A rerun from scratch (`run_all.py --fresh`, including Optuna re-tuning) reproduces the saved tables | **PASS**: 58/58 tables identical; models, parquet files and SHAP identical byte for byte / value for value (16.5 min) |
 
-## 7. Kết quả chính (chi tiết trong `report/tables/` và các notebook)
+## 7. Main results (details in `report/tables/` and the notebooks)
 
-- **RQ1:** vị trí sút chi phối tỷ lệ ghi bàn.
-  - Tỷ lệ ghi bàn: 1–3% từ ngoài vòng cấm hoặc xa hơn; 15% ở giữa vòng cấm; 50% ở cự ly rất gần.
-  - 40% số cú sút được thực hiện từ ngoài vòng cấm.
-  - Sau khi kiểm soát vị trí, bộ phận dứt điểm và phản công: đang dẫn so với hòa có odds ratio 1,30; bị dẫn so với hòa là 0,92.
+- **RQ1:** shot location drives conversion.
+  - Conversion: 1–3% from outside the box or further; 15% in the centre of the box; 50% from very close range.
+  - 40% of shots are taken from outside the box.
+  - Controlling for location, body part and fast breaks: leading vs drawing has an odds ratio of 1.30; trailing vs drawing 0.92.
 - **RQ2:**
-  - XGBoost trên test: log loss 0,2676, AUC 0,780, ECE 0,006, calibration slope 1,03.
-  - Tốt hơn Logistic một chút nhưng có ý nghĩa thống kê (log loss −0,0008, CI loại 0).
-  - Không cần calibration thêm: Platt không cải thiện, Isotonic làm kém đi.
+  - XGBoost on test: log loss 0.2676, AUC 0.780, ECE 0.006, calibration slope 1.03.
+  - Slightly but significantly better than logistic regression (log loss −0.0008, CI excludes 0).
+  - No post-hoc calibration needed: Platt does not improve it, isotonic makes it worse.
 - **RQ3:**
-  - Hình học cú sút (location + bodypart) chiếm 67,7% tổng mean |SHAP|, áp lực trận đấu chiếm 10,6%. Tương tác chiếm khoảng 25%, chủ yếu location × assist và location × bodypart.
-  - 88% cầu thủ dứt điểm đúng như xG. Chỉ 9 cầu thủ vượt xG có ý nghĩa sau FDR (Messi +49).
-  - Dứt điểm vượt xG kém bền vững giữa các mùa (r = 0,09), còn chất lượng vị trí sút thì rất bền (r = 0,71).
+  - Shot geometry (location + body part) accounts for 67.7% of total mean |SHAP|, match pressure for 10.6%. Interactions account for about 25%, mainly location × assist and location × body part.
+  - 88% of players finish in line with their xG. Only 9 players beat their xG significantly after FDR control (Messi +49).
+  - Finishing above xG is barely repeatable across seasons (r = 0.09), whereas shot quality is very stable (r = 0.71).
 
-## 8. Giới hạn
+## 8. Limitations
 
-- Không có tọa độ chính xác: `location` chỉ là 13 vùng. Không có thông tin thủ môn hay vị trí hậu vệ.
-- Mùa test 2016/17 chỉ có nửa mùa; tổng xG thấp hơn tổng bàn 5,2% (gate 4a).
-- `goals − xG` gộp cả kỹ năng, may mắn và các biến mô hình không có.
-- Mọi kết quả là liên hệ, không phải nhân quả. Ví dụ: tác động của match state có thể lẫn với sức mạnh của đội.
+- No exact coordinates: `location` has only 13 zones. No information on goalkeepers or defenders.
+- The 2016/17 test season covers only half a season; total xG is 5.2% below total goals (gate 4a).
+- `goals − xG` mixes skill, luck and everything the model does not see.
+- All results are associations, not causal effects. For example, the effect of match state may be confounded with team strength.
